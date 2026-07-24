@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad HQ — Utilidades, Minecraft & Root Portal</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            green: '#10b981',
+                            mc: '#5b8731',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            darkBg: '#090d16',
+                            cardBg: '#111827',
+                            cardBorder: 'rgba(255, 255, 255, 0.08)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070a12;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.25);
+        }
+
+        /* Cyberpunk Neon Glow Effects */
+        .neon-glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+        }
+        
+        .neon-glow-green {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+        }
+
+        .glow-text-cyan {
+            text-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070a12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Animated wheel */
+        .wheel-spin {
+            transition: transform 4s cubic-bezier(0.15, 0.9, 0.15, 1);
+        }
+
+        /* Scanline effect optional toggle */
+        .scanline-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-black">
+
+    <!-- NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-b border-white/10 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('all')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 via-emerald-500 to-purple-600 flex items-center justify-center text-slate-900 font-extrabold text-xl shadow-lg shadow-cyan-500/30">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-display font-black bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 bg-clip-text text-transparent">SQUAD<span class="text-white font-light">HQ</span></span>
+                    <span class="block text-[10px] tracking-widest text-cyan-400 uppercase font-semibold">Portal de Utilidades & Gaming</span>
+                </div>
+            </div>
+
+            <!-- Global Search Input -->
+            <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="globalSearch" oninput="handleSearch()" placeholder="Buscar comandos MC, apps root, juegos o links..." 
+                           class="w-full bg-slate-900/90 border border-slate-700/70 rounded-full py-2 pl-11 pr-4 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all">
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center space-x-3">
+                <!-- Sound Effects Toggle -->
+                <button onclick="toggleAudioSFX()" id="sfxBtn" title="Efectos de Sonido" class="p-2.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-cyan-400 border border-slate-700/60 transition">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+
+                <!-- Quick Add Bookmark Button -->
+                <button onclick="openAddBookmarkModal()" class="px-3.5 py-2 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center space-x-2 border border-slate-700/60 transition">
+                    <i class="fa-solid fa-bookmark text-amber-400"></i>
+                    <span class="hidden sm:inline">Nuevo Link</span>
+                </button>
+
+                <!-- Join Voice / Discord Button -->
+                <a href="https://discord.com" target="_blank" rel="noopener" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center space-x-2 shadow-lg shadow-indigo-900/40 transition transform hover:scale-105">
+                    <i class="fa-brands fa-discord text-base"></i>
+                    <span class="hidden sm:inline">Discord Squad</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Search Input -->
+        <div class="mt-3 md:hidden px-1">
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="globalSearchMobile" oninput="handleSearchMobile()" placeholder="Buscar apps, minecraft, juegos..." 
+                       class="w-full bg-slate-900/90 border border-slate-700/70 rounded-full py-2 pl-11 pr-4 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-cyan-500">
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 flex flex-col gap-8">
+
+        <!-- MINECRAFT SERVER STATUS CARD & SQUAD BANNER -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 glass-panel rounded-3xl p-6 relative overflow-hidden">
+            <!-- Background Decorative Glows -->
+            <div class="absolute -top-24 -left-24 w-80 h-80 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Left Banner Details -->
+            <div class="lg:col-span-7 flex flex-col justify-between space-y-4 z-10">
+                <div>
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Servidor de Minecraft Survival Activo</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-display font-black tracking-wide text-white leading-tight">
+                        HUB DE UTILIDADES <br><span class="bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent glow-text-cyan">PARA EL SQUAD</span>
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mt-2 max-w-xl">
+                        Tu panel centralizado con herramientas de Minecraft, apps de Root & Personalización Android (Shizuku, Good Lock, Magisk), mini-juegos web y accesos rápidos de tus amigos.
+                    </p>
+                </div>
+
+                <!-- Quick Stats Badge Row -->
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 text-center">
+                        <span class="block text-[10px] text-slate-400 uppercase">IP Minecraft</span>
+                        <span class="text-xs font-bold text-emerald-400 font-mono">squad.mc-server.net</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 text-center">
+                        <span class="block text-[10px] text-slate-400 uppercase">Versión MC</span>
+                        <span class="text-xs font-bold text-cyan-400 font-mono">1.20.4 Java/Bedrock</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 text-center">
+                        <span class="block text-[10px] text-slate-400 uppercase">Apps & MODs</span>
+                        <span class="text-xs font-bold text-purple-400 font-mono">24+ Verificadas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Minecraft Live Server Box -->
+            <div class="lg:col-span-5 flex flex-col justify-between bg-slate-900/90 rounded-2xl p-5 border border-emerald-500/30 shadow-xl relative z-10">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl font-bold">
+                            <i class="fa-solid fa-cube"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white font-display">SquadCraft SMP</h3>
+                            <span class="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online • 9 / 20 Jugadores
+                            </span>
+                        </div>
+                    </div>
+                    <button onclick="pingServer()" title="Refrescar Estado" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                        <i class="fa-solid fa-rotate-right" id="pingIcon"></i>
+                    </button>
+                </div>
+
+                <!-- Live Player Pills -->
+                <div class="my-3">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Jugadores Conectados Ahora:</span>
+                    <div class="flex flex-wrap gap-1.5" id="onlinePlayersContainer">
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-mono">🎮 Alex_Gamer</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-mono">🎮 Carlos_MC</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-mono">🎮 RedStone_King</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-mono">🎮 Steve_Pro</span>
+                    </div>
+                </div>
+
+                <!-- Copy IP Button Box -->
+                <div class="pt-2 border-t border-slate-800 flex items-center gap-2">
+                    <div class="flex-1 bg-black/60 rounded-xl px-3 py-2 border border-slate-800 text-xs font-mono text-emerald-300 flex items-center justify-between">
+                        <span>squad.mc-server.net</span>
+                        <span class="text-[10px] text-slate-500">Puerto: 25565</span>
+                    </div>
+                    <button onclick="copyServerIP('squad.mc-server.net')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950 transition">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Copiar IP</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORY NAVIGATION TABS -->
+        <section class="flex items-center justify-between gap-3 overflow-x-auto pb-1 scrollbar-none" id="tabNav">
+            <div class="flex items-center space-x-2">
+                <button onclick="switchTab('minecraft')" id="tab-minecraft" class="tab-btn px-5 py-2.5 rounded-2xl bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md">
+                    <i class="fa-solid fa-cube"></i> Minecraft Zone
+                </button>
+                <button onclick="switchTab('games')" id="tab-games" class="tab-btn px-5 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-gamepad text-cyan-400"></i> Juegos & Ruleta
+                </button>
+                <button onclick="switchTab('root')" id="tab-root" class="tab-btn px-5 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-mobile-screen-button text-purple-400"></i> Root & Personalización
+                </button>
+                <button onclick="switchTab('bookmarks')" id="tab-bookmarks" class="tab-btn px-5 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-star text-amber-400"></i> Links del Squad
+                </button>
+                <button onclick="switchTab('friends')" id="tab-friends" class="tab-btn px-5 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-users text-pink-400"></i> El Squad
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 1: MINECRAFT ZONE -->
+        <section id="section-minecraft" class="space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pickaxe text-emerald-400"></i> Recargas, Recursos & Comandos de Minecraft
+                    </h2>
+                    <p class="text-xs text-slate-400">Recupera crafteos útiles, mods esenciales para FPS y comandos rápidos del server.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Essential Mods for FPS -->
+                <div class="glass-panel p-5 rounded-3xl border border-emerald-500/20 space-y-4">
+                    <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> MODs Recomendados (FPS & Shaders)
+                    </h3>
+                    <ul class="space-y-3 text-xs">
+                        <li class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-white block">Sodium / Rubidium</span>
+                                <span class="text-[10px] text-slate-400">Aumenta FPS drásticamente</span>
+                            </div>
+                            <a href="https://modrinth.com/mod/sodium" target="_blank" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/40 transition">Descargar</a>
+                        </li>
+                        <li class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-white block">Iris Shaders</span>
+                                <span class="text-[10px] text-slate-400">Shaders ultrasuaves sin Optifine</span>
+                            </div>
+                            <a href="https://modrinth.com/mod/iris" target="_blank" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/40 transition">Descargar</a>
+                        </li>
+                        <li class="bg-slate-900/80 p-3 rounded-2xl border border-white/5 flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-white block">Xaero's Minimap</span>
+                                <span class="text-[10px] text-slate-400">Mapa de waypoint para no perderse</span>
+                            </div>
+                            <a href="https://modrinth.com/mod/xaeros-minimap" target="_blank" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/40 transition">Descargar</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Server Commands Cheat Sheet -->
+                <div class="glass-panel p-5 rounded-3xl border border-cyan-500/20 space-y-4">
+                    <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-terminal"></i> Comandos Rápidos del Server
+                    </h3>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span class="text-emerald-300">/sethome [nombre]</span>
+                            <button onclick="copyText('/sethome casa')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span class="text-emerald-300">/home [nombre]</span>
+                            <button onclick="copyText('/home casa')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span class="text-emerald-300">/tpa [amigo]</span>
+                            <button onclick="copyText('/tpa ')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <span class="text-emerald-300">/spawn</span>
+                            <button onclick="copyText('/spawn')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seed Showcase / Coordinates Notepad -->
+                <div class="glass-panel p-5 rounded-3xl border border-purple-500/20 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-location-dot"></i> Coordenadas del Squad
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mb-3">Lugares clave guardados en el mapa del mundo survival.</p>
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2 rounded-xl bg-slate-900/80 flex justify-between items-center border border-white/5">
+                                <span class="font-bold text-white">🏰 Ciudad Principal</span>
+                                <span class="text-purple-300 font-mono text-[11px]">X: 120, Z: -450</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900/80 flex justify-between items-center border border-white/5">
+                                <span class="font-bold text-white">💎 Granja de Hierro</span>
+                                <span class="text-purple-300 font-mono text-[11px]">X: -800, Z: 1200</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-900/80 flex justify-between items-center border border-white/5">
+                                <span class="font-bold text-white">🌀 Portal al Nether Safe</span>
+                                <span class="text-purple-300 font-mono text-[11px]">X: 0, Z: 15</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="copyText('Ciudad: X:120 Z:-450 | Granja: X:-800 Z:1200')" class="w-full py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 text-xs font-semibold border border-purple-500/40 transition">
+                        Copiar Todas las Coordenadas
+                    </button>
+                </div>
+            </div>
+
+            <!-- MINECRAFT VERSIONS CATALOGUE GRID -->
+            <div class="pt-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h3 class="text-lg font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-download text-emerald-400"></i> Catálogo de Versiones de Minecraft
+                    </h3>
+                    <span class="text-xs text-emerald-400 font-mono bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">10 Versiones Disponibles</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Version 1.20.4 -->
+                    <div class="glass-card p-4 rounded-3xl border border-emerald-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-emerald-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.20.4</h4>
+                                    <span class="text-[10px] text-emerald-400 font-semibold">Trails & Tales (Última Estable)</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Incluye camellos, mecánica de arqueología, madera de cerezo, personalización de armaduras y corrección de errores críticos de servidor.
+                            </p>
+                        </div>
+                        <a href="https://www.mediafire.com/file/20nlk7m3wogejji/Minecraft+1.20.40--ESPACIOAPK.ORG.apk/file" target="_blank" rel="noopener noreferrer" onclick="showToast('Redirigiendo a MediaFire...'); playSynthSound('coin')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-950 text-center">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar 1.20.4</span>
+                        </a>
+                    </div>
+
+                    <!-- Version 1.20.1 -->
+                    <div class="glass-card p-4 rounded-3xl border border-cyan-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-cyan-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.20.1</h4>
+                                    <span class="text-[10px] text-cyan-400 font-semibold">Estándar para Modpacks</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                La versión actual más estable e idónea para jugar con MODS modernos en Forge, Fabric y Quilt sin caídas de FPS.
+                            </p>
+                        </div>
+                        <a href="https://www.mediafire.com/file/9jksu2d4vxf9i63" target="_blank" rel="noopener noreferrer" onclick="showToast('Redirigiendo a MediaFire...'); playSynthSound('coin')" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-cyan-950 text-center">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar 1.20.1</span>
+                        </a>
+                    </div>
+
+                    <!-- Version 1.19.4 -->
+                    <div class="glass-card p-4 rounded-3xl border border-purple-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-purple-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.19.4</h4>
+                                    <span class="text-[10px] text-purple-400 font-semibold">The Wild Update</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Explora las profundidades del bioma Deep Dark, la aterradora criatura Warden, ciudades antiguas, ranas y el Allay.
+                            </p>
+                        </div>
+                        <button title="Enlace no disponible" onclick="showToast('⚠️ Enlace no disponible'); playSynthSound('laser')" class="w-full py-2 rounded-xl bg-purple-600/40 text-purple-300/60 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Enlace no disponible</span>
+                        </button>
+                    </div>
+
+                    <!-- Version 1.18.2 -->
+                    <div class="glass-card p-4 rounded-3xl border border-amber-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-amber-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.18</h4>
+                                    <span class="text-[10px] text-amber-400 font-semibold">Caves & Cliffs Part II</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Generación completa del mundo reestructurada. Montañas gigantescas, cueva con acuíferos y nueva altura de bloques.
+                            </p>
+                        </div>
+                        <a href="https://www.mediafire.com/file/djeengvmzsucup3" target="_blank" rel="noopener noreferrer" onclick="showToast('Redirigiendo a MediaFire...'); playSynthSound('coin')" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-amber-950 text-center">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar 1.18</span>
+                        </a>
+                    </div>
+
+                    <!-- Version 1.16.5 -->
+                    <div class="glass-card p-4 rounded-3xl border border-rose-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-rose-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.16.5</h4>
+                                    <span class="text-[10px] text-rose-400 font-semibold">Nether Update Clásica</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Revolución completa del Nether con inframundita (Netherite), Piglins, bastiones y biomas como el Bosque Deformado.
+                            </p>
+                        </div>
+                        <button title="Enlace no disponible" onclick="showToast('⚠️ Enlace no disponible'); playSynthSound('laser')" class="w-full py-2 rounded-xl bg-rose-600/40 text-rose-300/60 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Enlace no disponible</span>
+                        </button>
+                    </div>
+
+                    <!-- Version 1.12.2 -->
+                    <div class="glass-card p-4 rounded-3xl border border-indigo-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-indigo-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.12.2</h4>
+                                    <span class="text-[10px] text-indigo-400 font-semibold">Era Dorada de MODS</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                La versión legendaria con el catálogo más masivo de mods técnicos, mágicos y de aventura (RLCraft, IndustrialCraft, etc.).
+                            </p>
+                        </div>
+                        <a href="https://www.mediafire.com/file/uzp81gi6nri6zbz" target="_blank" rel="noopener noreferrer" onclick="showToast('Redirigiendo a MediaFire...'); playSynthSound('coin')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-indigo-950 text-center">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar 1.12.2</span>
+                        </a>
+                    </div>
+
+                    <!-- Version 1.8.9 -->
+                    <div class="glass-card p-4 rounded-3xl border border-yellow-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-yellow-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.8.9</h4>
+                                    <span class="text-[10px] text-yellow-400 font-semibold">Rey del PvP Rápido</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                El estándar supremo e indiscutible para combate PvP clásico (click sostenido, jitter, Bedwars y Skywars en servidores).
+                            </p>
+                        </div>
+                        <button title="Enlace no disponible" onclick="showToast('⚠️ Enlace no disponible'); playSynthSound('laser')" class="w-full py-2 rounded-xl bg-yellow-500/40 text-yellow-300/60 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Enlace no disponible</span>
+                        </button>
+                    </div>
+
+                    <!-- Version 1.7.10 -->
+                    <div class="glass-card p-4 rounded-3xl border border-teal-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-teal-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Minecraft 1.7.10</h4>
+                                    <span class="text-[10px] text-teal-400 font-semibold">Clásico Retro Modded</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Legendaria versión para equipos antiguos o PCs de bajos recursos. Extremadamente ligera y rápida para jugar con amigos.
+                            </p>
+                        </div>
+                        <a href="https://www.mediafire.com/file/0rczk1xmyf27ggx" target="_blank" rel="noopener noreferrer" onclick="showToast('Redirigiendo a MediaFire...'); playSynthSound('coin')" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-teal-950 text-center">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar 1.7.10</span>
+                        </a>
+                    </div>
+
+                    <!-- Minecraft Bedrock / PE -->
+                    <div class="glass-card p-4 rounded-3xl border border-emerald-500/30 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-emerald-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Bedrock / Mobile PE</h4>
+                                    <span class="text-[10px] text-emerald-400 font-semibold">Android / Win10 / Consolas</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Edición ultra-optimizada en C++ para jugar juntos en celulares Android/iOS, Windows y consolas con Crossplay activo.
+                            </p>
+                        </div>
+                        <button title="Enlace no disponible" onclick="showToast('⚠️ Enlace no disponible'); playSynthSound('laser')" class="w-full py-2 rounded-xl bg-emerald-600/40 text-emerald-300/60 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Enlace no disponible</span>
+                        </button>
+                    </div>
+
+                    <!-- Minecraft Snapshot / Preview -->
+                    <div class="glass-card p-4 rounded-3xl border border-fuchsia-500/20 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s48-rw" alt="Minecraft Logo" class="w-10 h-10 rounded-xl object-contain bg-slate-950/80 border border-fuchsia-500/30 p-1 shrink-0">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white font-display">Snapshot Experimental</h4>
+                                    <span class="text-[10px] text-fuchsia-400 font-semibold">Última Versión Dev</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Prueba de primera mano todas las novedades futuras, ítems de prueba y mecánicas antes de su lanzamiento oficial.
+                            </p>
+                        </div>
+                        <button title="Enlace no disponible" onclick="showToast('⚠️ Enlace no disponible'); playSynthSound('laser')" class="w-full py-2 rounded-xl bg-fuchsia-600/40 text-fuchsia-300/60 font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Enlace no disponible</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: JUEGOS WEB & RULETA -->
+        <section id="section-games" class="space-y-6 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-dice text-cyan-400"></i> Juegos Web & Ruleta de Decisiones
+                    </h2>
+                    <p class="text-xs text-slate-400">¿No saben a qué jugar hoy? Giren la ruleta o entren a minijuegos rápidos en grupo.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- DECISION WHEEL CARD -->
+                <div class="lg:col-span-5 glass-panel p-6 rounded-3xl border border-cyan-500/20 flex flex-col items-center justify-between text-center">
+                    <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-widest font-display mb-2">¿A qué jugamos hoy?</h3>
+                    <p class="text-xs text-slate-400 mb-4">Haz clic para girar la ruleta aleatoria del grupo.</p>
+
+                    <!-- Interactive Wheel Element -->
+                    <div class="relative w-56 h-56 my-2 flex items-center justify-center">
+                        <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-cyan-400 text-2xl drop-shadow-md">
+                            <i class="fa-solid fa-caret-down"></i>
+                        </div>
+                        <div id="decisionWheel" class="w-full h-full rounded-full border-4 border-cyan-500/50 bg-gradient-to-tr from-purple-900 via-slate-900 to-cyan-900 flex items-center justify-center relative overflow-hidden shadow-2xl wheel-spin">
+                            <span id="wheelResultText" class="text-xs font-display font-bold text-white px-4 py-2 bg-slate-950/80 rounded-xl border border-cyan-500/40 z-10">
+                                ¡Listo para girar!
+                            </span>
+                        </div>
+                    </div>
+
+                    <button onclick="spinWheel()" class="mt-4 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-cyan-950 transition transform hover:scale-105">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Girar Ruleta
+                    </button>
+                </div>
+
+                <!-- SOUNDBOARD & REACTION SPEED TEST -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Meme Soundboard -->
+                    <div class="glass-panel p-5 rounded-3xl border border-purple-500/20 space-y-3">
+                        <h3 class="text-sm font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-drum text-pink-400"></i> Soundboard Meme Sintetizado
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Efectos de sonido instantáneos generados por audio sintetizado.</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button onclick="playSynthSound('coin')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-amber-300 flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-coins text-lg"></i>
+                                <span>Moneda 8-Bit</span>
+                            </button>
+                            <button onclick="playSynthSound('laser')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-cyan-300 flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-gun text-lg"></i>
+                                <span>Laser Zap</span>
+                            </button>
+                            <button onclick="playSynthSound('jump')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-emerald-300 flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-arrow-up text-lg"></i>
+                                <span>Salto Retro</span>
+                            </button>
+                            <button onclick="playSynthSound('victory')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-purple-300 flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-trophy text-lg"></i>
+                                <span>Fanfarria</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Multiplayer Web Games Directory -->
+                    <div class="glass-panel p-5 rounded-3xl border border-slate-800 space-y-3">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-earth-americas text-emerald-400"></i> Páginas Divertidas Multijugador Directas
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <a href="https://skribbl.io" target="_blank" class="p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-white/5 flex flex-col justify-between transition group">
+                                <span class="font-bold text-xs text-white group-hover:text-cyan-400">Skribbl.io</span>
+                                <span class="text-[10px] text-slate-400 mt-1">Dibujar y adivinar online</span>
+                            </a>
+                            <a href="https://garticphone.com" target="_blank" class="p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-white/5 flex flex-col justify-between transition group">
+                                <span class="font-bold text-xs text-white group-hover:text-purple-400">Gartic Phone</span>
+                                <span class="text-[10px] text-slate-400 mt-1">El teléfono descompuesto</span>
+                            </a>
+                            <a href="https://smashkarts.io" target="_blank" class="p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-white/5 flex flex-col justify-between transition group">
+                                <span class="font-bold text-xs text-white group-hover:text-emerald-400">Smash Karts</span>
+                                <span class="text-[10px] text-slate-400 mt-1">Batallas de Karts 3D</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: ROOT & PERSONALIZACIÓN ANDROID -->
+        <section id="section-root" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button text-purple-400"></i> Catálogo Root, ADB & Personalización
+                    </h2>
+                    <p class="text-xs text-slate-400">Aplicaciones seleccionadas para Android, Good Lock, Shizuku y gestores de sistema.</p>
+                </div>
+                
+                <!-- Filter Sub-Buttons -->
+                <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-2xl border border-slate-800 self-start">
+                    <button onclick="filterRootCategory('all')" data-rootcat="all" class="root-filter-btn px-3 py-1 rounded-xl bg-purple-600 text-white text-xs font-semibold">Todas</button>
+                    <button onclick="filterRootCategory('shizuku')" data-rootcat="shizuku" class="root-filter-btn px-3 py-1 rounded-xl text-slate-400 text-xs font-semibold">ADB/Shizuku</button>
+                    <button onclick="filterRootCategory('fullroot')" data-rootcat="fullroot" class="root-filter-btn px-3 py-1 rounded-xl text-slate-400 text-xs font-semibold">Full Root</button>
+                    <button onclick="filterRootCategory('samsung')" data-rootcat="samsung" class="root-filter-btn px-3 py-1 rounded-xl text-slate-400 text-xs font-semibold">Samsung/OneUI</button>
+                </div>
+            </div>
+
+            <!-- ROOT APPS GRID -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="rootAppsGrid">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: LINKS & UTILIDADES DEL SQUAD -->
+        <section id="section-bookmarks" class="space-y-6 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-400"></i> Marcadores & Utilidades del Grupo
+                    </h2>
+                    <p class="text-xs text-slate-400">Tus páginas guardadas y bloc de notas compartido para el grupo.</p>
+                </div>
+                <button onclick="openAddBookmarkModal()" class="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition shadow-lg shadow-amber-950">
+                    <i class="fa-solid fa-plus"></i> Añadir Link
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Bookmarks List Grid -->
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4" id="bookmarksContainer">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Shared Squad Scratchpad Note -->
+                <div class="lg:col-span-4 glass-panel p-5 rounded-3xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center justify-between mb-2">
+                            <span><i class="fa-solid fa-note-sticky text-amber-400 mr-2"></i> Bloc de Notas Squad</span>
+                            <span class="text-[10px] text-slate-500">Guardado Automático</span>
+                        </h3>
+                        <textarea id="squadNotes" oninput="saveNotes()" rows="10" placeholder="Escribe notas aquí... p. ej. IP del server alternativo, contraseñas de juegos, tareas del grupo..." 
+                                  class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition resize-none"></textarea>
+                    </div>
+                    <p class="text-[10px] text-slate-500 text-center mt-2">Guardado localmente en tu navegador.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: EL SQUAD (FRIENDS ROSTER) -->
+        <section id="section-friends" class="space-y-6 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold font-display text-white flex items-center gap-2">
+                        <i class="fa-solid fa-users text-pink-400"></i> Integrantes del Squad
+                    </h2>
+                    <p class="text-xs text-slate-400">Estado de tus amigos y accesos a sus juegos y perfiles.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="friendsGrid">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ADD BOOKMARK MODAL -->
+    <div id="bookmarkModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden">
+        <div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between bg-slate-900/80">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2 font-display">
+                    <i class="fa-solid fa-bookmark text-amber-400"></i> Guardar Nuevo Marcador
+                </h3>
+                <button onclick="closeBookmarkModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleBookmarkSubmit(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre de la Página / Utilidad</label>
+                    <input type="text" id="bmTitle" required placeholder="Ej. Calculadora Redstone MC" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">URL (Dirección Web)</label>
+                    <input type="url" id="bmUrl" required placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Categoría</label>
+                    <select id="bmCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="Juegos">🎮 Juegos</option>
+                        <option value="Minecraft">⛏️ Minecraft</option>
+                        <option value="Root">⚡ Root / Android</option>
+                        <option value="Utilidades">🛠️ Utilidades</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-950 transition">
+                    Guardar Marcador
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 border border-cyan-500/50 text-white text-xs font-semibold shadow-2xl flex items-center space-x-2 transform transition-all">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base" id="toastIcon"></i>
+        <span id="toastMsg">Notificación</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto border-t border-white/10 glass-panel py-6 px-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-white font-display">Squad HQ</span>
+                <span>— Creado para jugar, compartir utilidades y personalizar Android.</span>
+            </div>
+            <div class="flex items-center space-x-4 text-slate-400">
+                <span class="text-[11px]">Servidor Java & Bedrock Ready</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // MOCK DATASET: ROOT & PERSONALIZATION APPS
+        const rootApps = [
+            {
+                id: "shizuku",
+                name: "Shizuku",
+                category: "shizuku",
+                icon: "fa-bolt",
+                color: "text-amber-400",
+                badge: "ADB Sin Root",
+                badgeColor: "bg-amber-500/10 text-amber-300 border-amber-500/30",
+                desc: "Permite usar APIs del sistema directamente con ADB inalámbrico sin necesidad de Root completo.",
+                url: "https://github.com/RikkaApps/Shizuku/releases"
+            },
+            {
+                id: "goodlock",
+                name: "Good Lock / Theme Park",
+                category: "samsung",
+                icon: "fa-palette",
+                color: "text-purple-400",
+                badge: "Samsung Exclusivo",
+                badgeColor: "bg-purple-500/10 text-purple-300 border-purple-500/30",
+                desc: "Suite oficial de personalización avanzada para móviles Samsung Galaxy OneUI.",
+                urls: {
+                    goodlock: "https://www.apkmirror.com/apk/samsung-electronics-co-ltd/good-lock-2018/samsung-good-lock-3-0-16-6-release/samsung-good-lock-3-0-16-6-android-apk-download/download/?key=75018f365d57919940abe790d57b72545640c209",
+                    themepark: "https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-theme-park/samsung-theme-park-1-1-02-2-release/samsung-theme-park-1-1-02-2-android-apk-download/"
+                }
+            },
+            {
+                id: "magisk",
+                name: "Magisk / KernelSU",
+                category: "fullroot",
+                icon: "fa-mask",
+                color: "text-rose-400",
+                badge: "Full Root",
+                badgeColor: "bg-rose-500/10 text-rose-300 border-rose-500/30",
+                desc: "Gestor universal de permisos Root con soporte para módulos en tiempo de arranque.",
+                url: null
+            },
+            {
+                id: "lsposed",
+                name: "LSposed Framework",
+                category: "fullroot",
+                icon: "fa-cubes text-emerald-400",
+                color: "text-emerald-400",
+                badge: "Módulos Xposed",
+                badgeColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+                desc: "Plataforma para modificar comportamiento de apps y del sistema en memoria.",
+                url: null
+            },
+            {
+                id: "termux",
+                name: "Termux Terminal",
+                category: "shizuku",
+                icon: "fa-terminal",
+                color: "text-cyan-400",
+                badge: "Power User",
+                badgeColor: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30",
+                desc: "Terminal Linux completo para Android sin necesidad de rootear el teléfono.",
+                url: null
+            },
+            {
+                id: "zarchiver",
+                name: "ZArchiver / MT Manager",
+                category: "samsung",
+                icon: "fa-folder-open",
+                color: "text-emerald-400",
+                badge: "Gestor Archivos",
+                badgeColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+                desc: "Explorador de archivos avanzado para editar APKs, datos OBB y parches.",
+                url: "https://play.google.com/store/search?q=zarchiver&c=apps&hl=es_AR"
+            }
+        ];
+
+        // MOCK SQUAD MEMBERS
+        const squadMembers = [
+            { name: "Tú (Host)", role: "Líder Squad", game: "Minecraft / Android", status: "Online", avatar: "👑" },
+            { name: "Carlos", role: "Builder MC", game: "Minecraft Survival", status: "En Minecraft", avatar: "🛠️" },
+            { name: "Alex_Dev", role: "Root Expert", game: "Shizuku & Mods", status: "Modificando Android", avatar: "⚡" },
+            { name: "Santi", role: "Gamer", game: "Smash Karts", status: "Buscando partida", avatar: "🎮" }
+        ];
+
+        // INITIAL STATE
+        let sfxEnabled = true;
+        let bookmarks = JSON.parse(localStorage.getItem('squad_bookmarks') || '[]');
+        if (bookmarks.length === 0) {
+            bookmarks = [
+                { id: 1, title: "Mapa Interactivo de Minecraft", url: "https://chunkbase.com", category: "Minecraft" },
+                { id: 2, title: "Descarga de Shizuku GitHub", url: "https://shizuku.rikka.app", category: "Root" },
+                { id: 3, title: "Gartic Phone Room", url: "https://garticphone.com", category: "Juegos" }
+            ];
+        }
+
+        // INITIALIZATION
+        window.onload = function() {
+            renderRootApps('all');
+            renderBookmarks();
+            renderFriends();
+            loadNotes();
+        };
+
+        // WEB AUDIO SYNTHESIZER FOR SOUNDS
+        function playSynthSound(type) {
+            if (!sfxEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+                if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    osc.frequency.setValueAtTime(1318.51, now + 0.08);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'laser') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(800, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'jump') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'victory') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch (e) {
+                console.log("Web Audio API Error", e);
+            }
+        }
+
+        function toggleAudioSFX() {
+            sfxEnabled = !sfxEnabled;
+            const btn = document.getElementById('sfxBtn');
+            if (sfxEnabled) {
+                btn.classList.add('text-cyan-400');
+                btn.classList.remove('text-slate-500');
+                showToast("🔊 Efectos de sonido activados");
+                playSynthSound('coin');
+            } else {
+                btn.classList.remove('text-cyan-400');
+                btn.classList.add('text-slate-500');
+                showToast("🔇 Sonidos desactivados");
+            }
+        }
+
+        // DECISION WHEEL LOGIC
+        const wheelGames = ["Minecraft SMP", "Skribbl.io", "Gartic Phone", "Smash Karts", "Among Us", "Android Modding"];
+        let isSpinning = false;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            playSynthSound('jump');
+
+            const wheel = document.getElementById('decisionWheel');
+            const resultText = document.getElementById('wheelResultText');
+            
+            const randomIndex = Math.floor(Math.random() * wheelGames.length);
+            const selectedGame = wheelGames[randomIndex];
+
+            const extraRotations = 5 * 360;
+            const targetDegree = extraRotations + (randomIndex * 60);
+
+            wheel.style.transform = `rotate(${targetDegree}deg)`;
+            resultText.textContent = "Girando...";
+
+            setTimeout(() => {
+                isSpinning = false;
+                resultText.textContent = `🎮 ¡Jugar: ${selectedGame}!`;
+                playSynthSound('victory');
+                showToast(`🎯 ¡La ruleta eligió: ${selectedGame}!`);
+            }, 4000);
+        }
+
+        // TAB NAVIGATION SWITCHER
+        function switchTab(tabName) {
+            const sections = ['minecraft', 'games', 'root', 'bookmarks', 'friends'];
+            sections.forEach(s => {
+                const secElem = document.getElementById(`section-${s}`);
+                const tabBtn = document.getElementById(`tab-${s}`);
+                if (secElem && tabBtn) {
+                    if (s === tabName) {
+                        secElem.classList.remove('hidden');
+                        tabBtn.classList.add('bg-emerald-600', 'text-slate-950', 'font-bold');
+                        tabBtn.classList.remove('bg-slate-900/90', 'text-slate-300');
+                    } else {
+                        secElem.classList.add('hidden');
+                        tabBtn.classList.remove('bg-emerald-600', 'text-slate-950', 'font-bold');
+                        tabBtn.classList.add('bg-slate-900/90', 'text-slate-300');
+                    }
+                }
+            });
+            playSynthSound('coin');
+        }
+
+        // ROOT APPS RENDER & FILTER
+        function renderRootApps(filter) {
+            const grid = document.getElementById('rootAppsGrid');
+            grid.innerHTML = '';
+
+            const items = rootApps.filter(app => filter === 'all' || app.category === filter);
+
+            items.forEach(app => {
+                const card = document.createElement('div');
+                card.className = "glass-card p-5 rounded-3xl flex flex-col justify-between space-y-4";
+
+                let buttonHtml = '';
+                if (app.urls) {
+                    buttonHtml = `
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="${app.urls.goodlock}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-2xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-semibold text-xs flex items-center justify-center gap-1 transition text-center">
+                                <span>Good Lock</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                            <a href="${app.urls.themepark}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-2xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-semibold text-xs flex items-center justify-center gap-1 transition text-center">
+                                <span>Theme Park</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                        </div>
+                    `;
+                } else if (app.url) {
+                    buttonHtml = `
+                        <a href="${app.url}" target="_blank" rel="noopener" class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700/60 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                            <span>Ir a la App / Info</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    `;
+                } else {
+                    buttonHtml = `
+                        <button title="No disponible" onclick="showToast('⚠️ No disponible'); playSynthSound('laser')" class="w-full py-2.5 rounded-2xl bg-slate-800/40 text-slate-500 font-semibold text-xs flex items-center justify-center gap-2 border border-slate-800 cursor-not-allowed transition">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>No disponible</span>
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-700/60 flex items-center justify-center text-lg ${app.color}">
+                                <i class="fa-solid ${app.icon}"></i>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${app.badgeColor}">${app.badge}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-1">${app.name}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${app.desc}</p>
+                    </div>
+                    ${buttonHtml}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterRootCategory(cat) {
+            document.querySelectorAll('.root-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            const active = document.querySelector(`[data-rootcat="${cat}"]`);
+            if (active) {
+                active.classList.add('bg-purple-600', 'text-white');
+                active.classList.remove('text-slate-400');
+            }
+            renderRootApps(cat);
+        }
+
+        // BOOKMARKS SYSTEM
+        function renderBookmarks() {
+            const container = document.getElementById('bookmarksContainer');
+            container.innerHTML = '';
+
+            bookmarks.forEach(bm => {
+                const card = document.createElement('div');
+                card.className = "glass-card p-4 rounded-2xl flex items-center justify-between border border-white/5";
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-bold shrink-0">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <div class="truncate">
+                            <h4 class="text-xs font-bold text-white truncate">${bm.title}</h4>
+                            <span class="text-[10px] text-amber-300 font-semibold uppercase">${bm.category}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1 shrink-0">
+                        <a href="${bm.url}" target="_blank" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs transition">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <button onclick="deleteBookmark(${bm.id})" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/50 text-slate-400 hover:text-rose-400 text-xs transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openAddBookmarkModal() {
+            document.getElementById('bookmarkModal').classList.remove('hidden');
+        }
+
+        function closeBookmarkModal() {
+            document.getElementById('bookmarkModal').classList.add('hidden');
+        }
+
+        function handleBookmarkSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('bmTitle').value;
+            const url = document.getElementById('bmUrl').value;
+            const category = document.getElementById('bmCategory').value;
+
+            const newBm = { id: Date.now(), title, url, category };
+            bookmarks.unshift(newBm);
+            localStorage.setItem('squad_bookmarks', JSON.stringify(bookmarks));
+
+            renderBookmarks();
+            closeBookmarkModal();
+            showToast("✨ Marcador guardado correctamente");
+            playSynthSound('coin');
+        }
+
+        function deleteBookmark(id) {
+            bookmarks = bookmarks.filter(b => b.id !== id);
+            localStorage.setItem('squad_bookmarks', JSON.stringify(bookmarks));
+            renderBookmarks();
+            showToast("Eliminado de marcadores");
+        }
+
+        // FRIENDS ROSTER RENDER
+        function renderFriends() {
+            const grid = document.getElementById('friendsGrid');
+            grid.innerHTML = '';
+
+            squadMembers.forEach(f => {
+                const card = document.createElement('div');
+                card.className = "glass-panel p-4 rounded-3xl border border-white/5 text-center flex flex-col items-center space-y-2";
+                card.innerHTML = `
+                    <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-2xl shadow-inner">
+                        ${f.avatar}
+                    </div>
+                    <h3 class="text-xs font-bold text-white">${f.name}</h3>
+                    <span class="text-[10px] text-cyan-400 font-semibold uppercase">${f.role}</span>
+                    <div class="w-full pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                        <span>${f.game}</span>
+                        <span class="text-emerald-400 font-bold text-[10px]">● ${f.status}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // UTILITY FUNCTIONS
+        function saveNotes() {
+            const text = document.getElementById('squadNotes').value;
+            localStorage.setItem('squad_notes', text);
+        }
+
+        function loadNotes() {
+            const text = localStorage.getItem('squad_notes') || '';
+            document.getElementById('squadNotes').value = text;
+        }
+
+        function copyServerIP(ip) {
+            copyText(ip);
+            showToast("📋 ¡IP del Servidor copiada al portapapeles!");
+            playSynthSound('coin');
+        }
+
+        function copyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(`Copiado: ${text}`);
+            playSynthSound('coin');
+        }
+
+        function pingServer() {
+            const icon = document.getElementById('pingIcon');
+            icon.classList.add('animate-spin');
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                showToast("🟢 Estado del servidor actualizado: Online (9/20)");
+            }, 800);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('globalSearch').value.toLowerCase();
+            filterSearch(query);
+        }
+
+        function handleSearchMobile() {
+            const query = document.getElementById('globalSearchMobile').value.toLowerCase();
+            filterSearch(query);
+        }
+
+        function filterSearch(query) {
+            if (!query) {
+                renderRootApps('all');
+                return;
+            }
+            switchTab('root');
+            const filtered = rootApps.filter(app => 
+                app.name.toLowerCase().includes(query) || 
+                app.desc.toLowerCase().includes(query)
+            );
+            const grid = document.getElementById('rootAppsGrid');
+            grid.innerHTML = '';
+            filtered.forEach(app => {
+                const card = document.createElement('div');
+                card.className = "glass-card p-5 rounded-3xl flex flex-col justify-between space-y-4";
+                
+                let buttonHtml = '';
+                if (app.urls) {
+                    buttonHtml = `
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="${app.urls.goodlock}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-2xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-semibold text-xs flex items-center justify-center gap-1 transition text-center">
+                                <span>Good Lock</span>
+                            </a>
+                            <a href="${app.urls.themepark}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-2xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-semibold text-xs flex items-center justify-center gap-1 transition text-center">
+                                <span>Theme Park</span>
+                            </a>
+                        </div>
+                    `;
+                } else if (app.url) {
+                    buttonHtml = `<a href="${app.url}" target="_blank" class="text-xs text-cyan-400 font-bold">Ver App →</a>`;
+                } else {
+                    buttonHtml = `<button title="No disponible" onclick="showToast('⚠️ No disponible'); playSynthSound('laser')" class="text-xs text-slate-500 font-bold cursor-not-allowed">No disponible</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <h3 class="text-sm font-bold text-white mb-1">${app.name}</h3>
+                        <p class="text-xs text-slate-400">${app.desc}</p>
+                    </div>
+                    ${buttonHtml}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
